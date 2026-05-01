@@ -1,4 +1,4 @@
-export interface Student {
+export interface CustomStudent {
     sid : number;
     fullname : string;
     birthdayYear : number;
@@ -6,6 +6,6 @@ export interface Student {
     zipcode : string;
     status : string;
     email : string;
-    imageProfile : string;
+    imageProfile : File | null;
 
 }

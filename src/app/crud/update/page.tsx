@@ -1,7 +1,59 @@
-export default function CreateComponent() {
-    return (
-        <div className="p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400" role="alert">
-            <span className="font-medium">Create Component Render</span>
-        </div>
-    )
+"use client";
+import { useSearchParams } from 'next/navigation'
+import {useCallback, useEffect, useState} from "react";
+import {useRouter} from "next/navigation";
+import {CustomStudent} from "@/model/custom-student";
+import {FormComponent} from "@/components/intermediary/FormComponent";
+import axios from "axios";
+
+export default function UpdateComponent() {
+    const [defaultBaseUrl,setDefaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
+    const [student,setStudent]=useState<CustomStudent | null>( null);
+    const searchParams = useSearchParams()
+    const router = useRouter();
+
+    useEffect(() => {
+        (async () => await loadStudents(Number(searchParams.get('id'))))();
+    },[])
+
+    async function loadStudents(id:number) {
+        await axios.get(defaultBaseUrl + '/selectOne/'+id) // Replace with your API URL
+            .then(async (response: any) => {
+                const responseData = response.data;
+                if (responseData.status == 200) {
+                    const student = responseData.data as CustomStudent;
+                    setStudent(student);
+                }
+            })
+            .catch(error => {
+                console.log(error)
+                throw error
+            });
+    }
+
+    const handleSubmit = useCallback( async (studentForm: CustomStudent) => {
+        const formData : FormData = new FormData();
+        if (student) {
+            student.birthdayYear = studentForm.birthdayYear
+            student.status = studentForm.status
+            student.zipcode = studentForm.zipcode
+            student.email = studentForm.email
+            student.fullAddress = studentForm.fullAddress
+            student.fullname = studentForm.fullname
+        }
+        // set student as json type is importance because it's application/octet-stream type
+        formData.append('student', new Blob([JSON.stringify(student)], {type: 'application/json'}))
+        formData.append('file', studentForm.imageProfile!)
+        await axios.put(defaultBaseUrl + '/updateOne', formData).then(async (response: any) => {
+            const responseData = response.data;
+            if (responseData.status == 202) {
+                router.push('/crud')
+            }
+        }).catch(error => {
+            console.log(error)
+            throw error
+        });
+    }, [student]);
+
+    return (student != null ? <FormComponent disabledPkFiled={true} titleForm={'Form Update'} studentInit={student} onSubmit={handleSubmit}/> : null)
 }
