@@ -2,14 +2,14 @@
 import {FormComponent} from "@/components/intermediary/FormComponent";
 import {useCallback, useState} from "react";
 import {CustomStudent} from "@/model/custom-student";
-import axios from "axios";
 import {useRouter} from "next/navigation";
+import axios from "axios";
 
 export default function CreateComponent() {
-    const [defaultBaseUrl,setDefaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
+    const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const router = useRouter();
     const [student] = useState<CustomStudent>({
-        birthdayYear: 1900,
+        birthdayYear: 1901,
         email: "",
         fullAddress: "",
         fullname: "",
@@ -34,6 +34,8 @@ export default function CreateComponent() {
             const responseData = response.data;
             if (responseData.status == 201) {
                 router.push('/crud')
+            } else {
+                throw new Error("Something went wrong on http response");
             }
         }).catch(error => {
             throw error

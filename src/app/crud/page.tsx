@@ -1,17 +1,17 @@
 "use client"
 import React, {useEffect, useState} from "react";
 import {Student} from "@/model/student";
+import {useRouter} from "next/navigation";
 import axios from "axios";
 import Image from "next/image";
-import {useRouter} from "next/navigation";
 
 /**
     Example you can render this page.tsx by *** localhost:3000/home/
 */
 export default function CrudComponent() {
+    const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const [students, setStudents] = useState<Student[]>();
     const [studentHeader, setStudentHeader] = useState<string[]>()
-    const [defaultBaseUrl,setDefaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const [mode, setMode] = useState<{ mode:  'delete' }>();
     const router = useRouter();
 
@@ -33,6 +33,8 @@ export default function CrudComponent() {
                     })
                     setStudents(students);
                     setStudentHeader(Object.keys(responseData.data[0]))
+                } else {
+                    throw new Error("Something went wrong on http response");
                 }
             })
             .catch(error => {
@@ -46,6 +48,8 @@ export default function CrudComponent() {
                 const responseData = response.data;
                 if (responseData.status == 202) {
                     setMode({mode : 'delete'})
+                }  else {
+                    throw new Error("Something went wrong on http response");
                 }
             }).catch(error => {
                 throw error
@@ -80,8 +84,7 @@ export default function CrudComponent() {
                             (<td className="px-6 py-4" key={student[header]}>{student[header]}</td>) :
                             (<td className="px-6 py-4" key={student[header]}>
                                 {
-                                    // Path relative to the /public folder
-                                    student[header] != null ? <Image src={student[header]} width={40} height={40} alt={"..."}/> : ''
+                                    student[header] != null ? <Image src={student[header]} width={40} height={40} alt={"..."}/> : '' // Path relative to the /public folder
                                 }
                             </td>)
                     ))
@@ -127,7 +130,7 @@ export default function CrudComponent() {
             <button type="button"
                     className="mt-2 px-4 py-2 text-sm font-medium text-blue-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white"
                     onClick={() => router.push('/crud/create')}
-                    data-bs-toggle="modal"> {/*  onClick={onSetDefaultUpdateStudent.bind(null, student)}*/}
+                    data-bs-toggle="modal"> 
                 create
             </button>
         </main>

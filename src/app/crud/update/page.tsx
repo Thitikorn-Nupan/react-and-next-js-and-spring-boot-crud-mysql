@@ -7,7 +7,7 @@ import {FormComponent} from "@/components/intermediary/FormComponent";
 import axios from "axios";
 
 export default function UpdateComponent() {
-    const [defaultBaseUrl,setDefaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
+    const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const [student,setStudent]=useState<CustomStudent | null>( null);
     const searchParams = useSearchParams()
     const router = useRouter();
@@ -23,10 +23,11 @@ export default function UpdateComponent() {
                 if (responseData.status == 200) {
                     const student = responseData.data as CustomStudent;
                     setStudent(student);
+                } else {
+                    throw new Error("Something went wrong on response");
                 }
             })
             .catch(error => {
-                console.log(error)
                 throw error
             });
     }
@@ -48,9 +49,10 @@ export default function UpdateComponent() {
             const responseData = response.data;
             if (responseData.status == 202) {
                 router.push('/crud')
+            } else {
+                throw new Error("Something went wrong on http response");
             }
         }).catch(error => {
-            console.log(error)
             throw error
         });
     }, [student]);
