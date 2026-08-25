@@ -7,5 +7,4 @@ export interface Student {
     status : string;
     email : string;
     imageProfile : string;
-
 }

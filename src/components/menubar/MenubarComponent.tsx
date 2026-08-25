@@ -7,7 +7,7 @@ type RouteLink = {
     label: string
     to: string
 }
-export function MenubarComponent() {
+export function MenubarComponent() : JSX.Element {
     const [subRouterLinkClick, setSubRouterLinkClick] = useState(false)
     const routeLinks: { routeLink: RouteLink, routeLinks: RouteLink[] }[] = [
         {routeLink: {label: 'home', to: '/'}, routeLinks: []},

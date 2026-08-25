@@ -6,7 +6,7 @@ import {CustomStudent} from "@/model/custom-student";
 import {FormComponent} from "@/components/intermediary/FormComponent";
 import axios from "axios";
 
-export default function UpdateComponent() {
+export default function UpdateComponent() : JSX.Element | null {
     const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const [student,setStudent]=useState<CustomStudent | null>( null);
     const searchParams = useSearchParams()
@@ -16,9 +16,8 @@ export default function UpdateComponent() {
         (async () => await loadStudents(Number(searchParams.get('id'))))();
     },[])
 
-    async function loadStudents(id:number) {
-        await axios.get(defaultBaseUrl + '/selectOne/'+id) // Replace with your API URL
-            .then(async (response: any) => {
+    async function loadStudents(id:number) : Promise<void> {
+        await axios.get(defaultBaseUrl + '/selectOne/'+id).then(async (response: any) => {
                 const responseData = response.data;
                 if (responseData.status == 200) {
                     const student = responseData.data as CustomStudent;
@@ -32,7 +31,7 @@ export default function UpdateComponent() {
             });
     }
 
-    const handleSubmit = useCallback( async (studentForm: CustomStudent) => {
+    const handleSubmit = useCallback( async (studentForm: CustomStudent) : Promise<void> => {
         const formData : FormData = new FormData();
         if (student) {
             student.birthdayYear = studentForm.birthdayYear

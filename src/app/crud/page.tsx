@@ -8,7 +8,7 @@ import Image from "next/image";
 /**
     Example you can render this page.tsx by *** localhost:3000/home/
 */
-export default function CrudComponent() {
+export default function CrudComponent(): JSX.Element {
     const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const [students, setStudents] = useState<Student[]>();
     const [studentHeader, setStudentHeader] = useState<string[]>()
@@ -19,17 +19,16 @@ export default function CrudComponent() {
         loadStudents().then(() => console.log('loaded students'))
     }, [mode])
 
-    async function loadStudents() {
-        await axios.get(defaultBaseUrl + '/selectAll') // Replace with your API URL
-            .then(async (response: any) => {
+    async function loadStudents() : Promise<void> {
+        await axios.get(defaultBaseUrl + '/selectAll').then(async (response: any) => {
                 const responseData = response.data;
                 if (responseData.status == 200) {
                     const students = responseData.data;
                     students.forEach((student : any) => {
-                        student.imageProfile = student.imageProfile.replace('B:\\practice-nodejs-php-typescript-angular\\applications\\Project-React\\lab-react-hooks-and-formik-for-spring-boot-crud\\src\\assets\\images\\', '/images/');
-                        if (student.imageProfile.includes('lab-react-and-next-js-for-spring-boot-crud')) {
-                            student.imageProfile = student.imageProfile.replace('B:\\practice-nodejs-php-typescript-angular\\applications\\Project-React\\lab-react-and-next-js-for-spring-boot-crud\\public\\images\\', '/images/');
-                        }
+                        student.imageProfile = student.imageProfile.replace('B:\\practice-nodejs-php-typescript-angular\\applications\\Project-React\\lab-react-and-next-js-for-spring-boot-crud\\public\\images\\', '/images/');
+                        // if (student.imageProfile.includes('lab-react-and-next-js-for-spring-boot-crud')) {
+                        //     student.imageProfile = student.imageProfile.replace('B:\\practice-nodejs-php-typescript-angular\\applications\\Project-React\\lab-react-and-next-js-for-spring-boot-crud\\public\\images\\', '/images/');
+                        // }
                     })
                     setStudents(students);
                     setStudentHeader(Object.keys(responseData.data[0]))
@@ -42,7 +41,7 @@ export default function CrudComponent() {
             });
     }
 
-    async function onDeleteStudent(sid: number, event: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
+    async function onDeleteStudent(sid: number, event: React.MouseEvent<HTMLButtonElement, MouseEvent>) : Promise<void> {
         if (event) {
             await axios.delete(defaultBaseUrl + '/deleteOne/'+sid).then(async (response: any) => {
                 const responseData = response.data;
@@ -57,7 +56,7 @@ export default function CrudComponent() {
         }
     }
 
-    function StudentHeaderComponent() {
+    function StudentHeaderComponent() : JSX.Element {
         return (
             <tr>
                 {
@@ -75,7 +74,7 @@ export default function CrudComponent() {
         )
     }
 
-    function StudentRowComponent({student, index}: { student: any | Student, index: number }) {
+    function StudentRowComponent({student, index}: { student: any | Student, index: number }) : JSX.Element {
         return (
             <tr className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" key={index}>
                 {
@@ -97,13 +96,13 @@ export default function CrudComponent() {
                             The event is automatically passed last.
                         */}
                         <button type="button"
-                                className="px-4 py-2 text-sm font-medium text-blue-700 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white"
+                                className={`${student.sid <= 8 && 'cursor-no-drop'} px-4 py-2 text-sm font-medium text-blue-700 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white`}
                                 disabled={student.sid <= 8}
                                 onClick={() => router.push('/crud/update?id='+student.sid)}>
                             update
                         </button>
                         <button type="button"
-                                className="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white"
+                                className={`${student.sid <= 8 && 'cursor-no-drop'} px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white`}
                                 disabled={student.sid <= 8}
                                 onClick={onDeleteStudent.bind(null, student.sid!)}>
                             delete
@@ -119,18 +118,19 @@ export default function CrudComponent() {
             <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
                 <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
                     <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                    <StudentHeaderComponent/>
+                        <StudentHeaderComponent/>
                     </thead>
                     <tbody>
-                    {(students && students.length > 0) && students.map((student: Student, index: number) => (
-                        <StudentRowComponent student={student} index={index} key={index}/>))}
+                    {
+                        (students && students.length > 0) && students.map((student: Student, index: number) => (<StudentRowComponent student={student} index={index} key={index}/>))
+                    }
                     </tbody>
                 </table>
             </div>
             <button type="button"
                     className="mt-2 px-4 py-2 text-sm font-medium text-blue-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white"
                     onClick={() => router.push('/crud/create')}
-                    data-bs-toggle="modal"> 
+                    data-bs-toggle="modal">
                 create
             </button>
         </main>

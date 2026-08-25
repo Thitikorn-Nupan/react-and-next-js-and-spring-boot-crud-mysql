@@ -5,7 +5,7 @@ import {CustomStudent} from "@/model/custom-student";
 import {useRouter} from "next/navigation";
 import axios from "axios";
 
-export default function CreateComponent() {
+export default function CreateComponent(): JSX.Element {
     const [defaultBaseUrl] = useState<string>(process.env.NEXT_PUBLIC_BASE_URL!);
     const router = useRouter();
     const [student] = useState<CustomStudent>({
@@ -18,8 +18,9 @@ export default function CreateComponent() {
         status: "",
         zipcode: ""
     });
-    const handleSubmit = useCallback( async (studentForm: CustomStudent) => {
-        const formData : FormData = new FormData();
+
+    const handleSubmit = useCallback(async (studentForm: CustomStudent): Promise<void> => {
+        const formData: FormData = new FormData();
         student.birthdayYear = studentForm.birthdayYear
         student.sid = studentForm.sid
         student.status = studentForm.status
@@ -41,5 +42,7 @@ export default function CreateComponent() {
             throw error
         });
     }, []);
-    return <FormComponent disabledPkFiled={false} titleForm={'Form Create'} studentInit={student} onSubmit={handleSubmit}/>
+
+    return <FormComponent disabledPkFiled={false} titleForm={'Form Create'} studentInit={student}
+                          onSubmit={handleSubmit}/>
 }
